@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Hitung Ongkos Motor &amp; Mobil</title>
+<meta name="claude:search" content="Kalkulator ongkos ojek motor dan mobil per kilometer dengan tarif minimum, biaya admin, dan pembagian 20% / 80%. Total tampil seperti argometer taksi. Ada proyeksi pendapatan per hari, minggu, dan bulan dari rata-rata jumlah orang.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#e8ecf1;--card:#fff;--ink:#141b2d;--mute:#5b6578;--line:#d5dbe4;--chip:#eef1f5;--signal:#f6c21c;--teal:#0f7b6c;--meter:#141b2d;--meter-ink:#eaf0fa;--meter-mute:#93a0b8;
+--sans:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;--digit:"Chakra Petch","Courier New",monospace;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b101a;--card:#141b2a;--ink:#e9eef7;--mute:#8e9ab0;--line:#262f43;--chip:#1c2536;--teal:#3ccbb4;--meter:#060a12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b101a;--card:#141b2a;--ink:#e9eef7;--mute:#8e9ab0;--line:#262f43;--chip:#1c2536;--teal:#3ccbb4;--meter:#060a12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.45;padding:28px 16px 40px}
+main{max-width:980px;margin:0 auto}
+header{margin-bottom:22px}
+h1{font-size:clamp(1.7rem,5vw,2.3rem);font-weight:800;letter-spacing:-.03em;margin:0 0 4px}
+.sub{margin:0;color:var(--mute)}
+.grid{display:grid;gap:20px}
+@media (min-width:880px){.grid{grid-template-columns:420px 1fr;align-items:start}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+h2{font-size:1.05rem;margin:0 0 14px;font-weight:700}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:6px}
+input{font:inherit;color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:12px;padding:11px 12px;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--chip);padding:4px;border-radius:14px;margin-bottom:18px}
+.seg button{border:0;background:transparent;color:var(--mute);font:inherit;font-weight:700;padding:11px;border-radius:11px;cursor:pointer}
+.seg button[aria-selected="true"]{background:var(--ink);color:var(--card)}
+.row{display:flex;gap:8px}
+.step{width:52px;border:0;background:var(--chip);color:var(--ink);border-radius:12px;font-size:1.5rem;cursor:pointer}
+input.big{font-size:1.7rem;font-weight:800;text-align:center;letter-spacing:-.02em}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 18px}
+.quick button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:.88rem;font-weight:500;cursor:pointer}
+.meter{background:var(--meter);color:var(--meter-ink);border-radius:18px;padding:20px 18px 16px}
+.meter .cap{color:var(--meter-mute);font-size:.85rem}
+.digits{display:block;font-family:var(--digit);font-weight:600;font-size:clamp(2.5rem,11vw,3.4rem);line-height:1.1;color:var(--signal);letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin:2px 0 14px;overflow-wrap:anywhere}
+.line{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:var(--meter-mute);font-size:.92rem}
+.line b{color:var(--meter-ink);font-weight:600;white-space:nowrap}
+.split{margin-top:12px;padding-top:14px;border-top:1px solid rgba(147,160,184,.25)}
+.bar{height:10px;border-radius:99px;background:rgba(147,160,184,.28);overflow:hidden;display:flex}
+.bar i{display:block;width:20%;background:var(--signal)}
+.legend{display:flex;justify-content:space-between;gap:10px;margin:10px 0 4px;font-size:.88rem;color:var(--meter-mute);flex-wrap:wrap}
+.legend b{color:var(--meter-ink);font-weight:600}
+.legend em{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:rgba(147,160,184,.5)}
+.legend em.a{background:var(--signal)}
+details{margin-top:16px;color:var(--mute)}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.cfg label,.pcfg label{font-weight:500;font-size:.82rem}
+.pcfg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.pcfg div:last-child{grid-column:span 1}
+.pw{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:9px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{color:var(--mute);font-weight:600}
+tbody th{text-align:left;font-weight:500;color:var(--mute)}
+tbody tr.sum th,tbody tr.sum td{border-bottom:0;border-top:2px solid var(--ink);font-weight:800;color:var(--ink);padding-top:12px}
+.hint{color:var(--mute);font-size:.8rem;margin:10px 0 0}
+.co{margin-top:8px;padding:11px 12px;border-radius:10px;background:var(--signal);color:#141b2d}
+.co b{color:#141b2d;font-size:1.1rem;font-weight:800}
+.hl th,.hl td{background:rgba(246,194,28,.42);color:var(--ink);font-weight:800}
+.settings{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.tgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center}
+.tgrid b{font-size:.85rem;text-align:center}
+.tgrid label{margin:0;font-weight:500;font-size:.82rem}
+.tgrid input{padding:9px 8px;text-align:right}
+input[readonly]{color:var(--mute);cursor:default}
+.dl{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:14px;background:var(--signal);color:#141b2d;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+.dl[hidden]{display:none}
+.dl:disabled{opacity:.6;cursor:wait}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .2s}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Hitung ongkos</h1>
+  <p class="sub">Motor dan mobil, per kilometer.</p>
+</header>
+<div class="grid">
+<section class="panel" aria-label="Kalkulator ongkos">
+  <div class="seg" role="tablist" aria-label="Jenis kendaraan">
+    <button role="tab" id="t-motor" aria-selected="true">🏍️ Motor</button>
+    <button role="tab" id="t-mobil" aria-selected="false">🚗 Mobil</button>
+  </div>
+  <label for="km">Jarak (km)</label>
+  <div class="row">
+    <button class="step" id="minus" aria-label="Kurangi 0,5 km">−</button>
+    <input class="big" id="km" type="number" inputmode="decimal" min="0" step="0.1" value="1">
+    <button class="step" id="plus" aria-label="Tambah 0,5 km">+</button>
+  </div>
+  <div class="quick" id="quick"></div>
+  <div class="meter">
+    <span class="cap">Total bayar</span>
+    <output class="digits" id="tot" aria-live="polite">Rp4.500</output>
+    <div class="line"><span id="calc">1 km × Rp2.500</span><b id="sub">Rp2.500</b></div>
+    <div class="line" id="minrow" style="display:none"><span>Tarif minimum berlaku</span><b id="minv"></b></div>
+    <div class="line"><span>Admin</span><b id="adm">Rp2.000</b></div>
+    <div class="split">
+      <div class="line" style="padding-top:0"><span>Ongkos tanpa admin</span><b id="bs"></b></div>
+      <div class="bar" aria-hidden="true"><i id="b20"></i></div>
+      <div class="legend">
+        <span><em class="a"></em><span id="l20">20%</span> <b id="p20"></b></span>
+        <span><em></em><span id="l80">80%</span> <b id="p80"></b></span>
+      </div>
+      <div class="line co"><span id="col">Hasil perusahaan (20% + admin)</span><b id="co"></b></div>
+    </div>
+  </div>
+  <div class="settings">
+    <h2>Atur tarif</h2>
+    <div class="tgrid">
+      <span></span><b>Motor</b><b>Mobil</b>
+      <label for="rate-motor">Tarif per km (Rp)</label><input id="rate-motor" type="number" inputmode="numeric" min="0"><input id="rate-mobil" type="number" inputmode="numeric" min="0" aria-label="Tarif mobil per km">
+      <label for="min-motor">Ongkos minimum (Rp)</label><input id="min-motor" type="number" inputmode="numeric" min="0"><input id="min-mobil" type="number" inputmode="numeric" min="0" aria-label="Minimum mobil">
+      <label for="fee-motor">Admin (Rp)</label><input id="fee-motor" type="number" inputmode="numeric" min="0"><input id="fee-mobil" type="number" inputmode="numeric" min="0" aria-label="Admin mobil">
+    </div>
+    <label for="pc" style="margin-top:14px">Bagian perusahaan dari ongkos (%)</label>
+    <input id="pc" type="number" inputmode="decimal" min="0" max="100" step="1" value="20">
+  </div>
+</section>
+<section class="panel" aria-labelledby="ph">
+  <h2 id="ph">Proyeksi pendapatan</h2>
+  <div class="pcfg">
+    <div><label for="pn">Orang per hari</label><input id="pn" type="number" inputmode="numeric" min="0" value="50"></div>
+    <div><label for="pd">Jarak (ikut kalkulator)</label><input id="pd" type="text" readonly tabindex="-1"></div>
+    <div><label for="ps">Kendaraan (ikut kalkulator)</label><input id="ps" type="text" readonly tabindex="-1"></div>
+    <div><label for="pw">Hari per minggu</label><input id="pw" type="number" inputmode="numeric" min="0" value="7"></div>
+    <div><label for="pm">Hari per bulan</label><input id="pm" type="number" inputmode="numeric" min="0" value="30"></div>
+  </div>
+  <div class="pw"><table>
+    <thead><tr><th scope="col"></th><th scope="col">Hari</th><th scope="col">Minggu</th><th scope="col">Bulan</th></tr></thead>
+    <tbody id="pt"></tbody>
+  </table></div>
+  <p class="hint">Jarak, kendaraan, dan semua tarif mengikuti kalkulator di sebelah. Pembagian dari ongkos tanpa admin. Hasil perusahaan = bagian perusahaan + admin.</p>
+  <button class="dl" id="dl" hidden>Unduh Excel</button>
+  <p class="hint" id="dlmsg" role="status"></p>
+</section>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const V=["motor","mobil"];
+const S={rate:{motor:2500,mobil:13000},min:{motor:6000,mobil:13000},fee:{motor:2000,mobil:2000}};
+let cur="motor",share=0.2;
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)&&n>0?n:0};
+const fmt=x=>(Math.round(x*10)/10).toLocaleString("id-ID")+"%";
+function update(){
+  const km=num($("km").value),rate=S.rate[cur],fee=S.fee[cur],min=S.min[cur];
+  const sub=km*rate,base=Math.max(sub,min),tot=base+fee,pc=Math.round(base*share);
+  const A=fmt(share*100),B=fmt(100-share*100);
+  $("calc").textContent=km.toLocaleString("id-ID")+" km × "+rp(rate);
+  $("sub").textContent=rp(sub);
+  $("minrow").style.display=sub<min?"flex":"none";
+  $("minv").textContent=rp(min);
+  $("adm").textContent=rp(fee);
+  $("tot").textContent=rp(tot);
+  $("l20").textContent=A;$("l80").textContent=B;
+  $("p20").textContent=rp(pc);
+  $("p80").textContent=rp(base-pc);
+  $("bs").textContent=rp(base);
+  $("b20").style.width=(share*100)+"%";
+  $("col").textContent="Hasil perusahaan ("+A+" + admin)";
+  $("co").textContent=rp(pc+fee);
+  proj();
+}
+function proj(){
+  const d=num($("km").value);$("pd").value=d.toLocaleString("id-ID")+" km";$("ps").value=cur==="motor"?"Motor":"Mobil";
+  const n=num($("pn").value),wk=num($("pw").value),mo=num($("pm").value);
+  let o=0,a=0,p=0;
+  [[cur,n]].forEach(([v,q])=>{
+    const base=Math.max(d*S.rate[v],S.min[v]);
+    o+=q*base;a+=q*S.fee[v];p+=q*Math.round(base*share);
+  });
+  const P=[1,wk,mo];
+  const R=[["Orang",m=>Math.round(n*m).toLocaleString("id-ID")],["Ongkos",m=>rp(o*m)],["Bagian "+fmt(share*100),m=>rp(p*m)],["Bagian "+fmt(100-share*100),m=>rp((o-p)*m)],["Admin",m=>rp(a*m)],["Hasil perusahaan",m=>rp((p+a)*m)],["Total bayar",m=>rp((o+a)*m)]];
+  $("pt").innerHTML=R.map(([l,f],i)=>"<tr"+(i===6?' class="sum"':i===5?' class="hl"':"")+"><th scope=\"row\">"+l+"</th>"+P.map(m=>"<td>"+f(m)+"</td>").join("")+"</tr>").join("");
+}
+[1,2,3,5,10].forEach(v=>{
+  const b=document.createElement("button");b.textContent=v+" km";
+  b.onclick=()=>{$("km").value=v;update()};$("quick").appendChild(b);
+});
+$("minus").onclick=()=>{$("km").value=Math.max(0,num($("km").value)-0.5);update()};
+$("plus").onclick=()=>{$("km").value=num($("km").value)+0.5;update()};
+$("km").addEventListener("input",update);
+["rate","min","fee"].forEach(k=>V.forEach(v=>{
+  const el=$(k+"-"+v);el.value=S[k][v];
+  el.addEventListener("input",()=>{S[k][v]=num(el.value);update()});
+}));
+$("pc").addEventListener("input",()=>{share=Math.min(100,num($("pc").value))/100;update()});
+function pick(v){cur=v;$("t-motor").setAttribute("aria-selected",v==="motor");$("t-mobil").setAttribute("aria-selected",v==="mobil");update()}
+$("t-motor").onclick=()=>pick("motor");$("t-mobil").onclick=()=>pick("mobil");
+["pn","pd","ps","pw","pm"].forEach(id=>$(id).addEventListener("input",proj));
+async function buildXlsx(){
+  const km=num($("km").value),n=num($("pn").value),wk=num($("pw").value),mo=num($("pm").value);
+  const VN=cur==="motor"?"Motor":"Mobil";
+  const wb=new ExcelJS.Workbook();wb.calcProperties={fullCalcOnLoad:true};
+  const F={name:"Arial",size:10},RP='"Rp"#,##0;("Rp"#,##0);"-"';
+  const fill=c=>({type:"pattern",pattern:"solid",fgColor:{argb:c}});
+  const th={style:"thin",color:{argb:"FFBFC9BF"}},box={top:th,left:th,bottom:th,right:th};
+  const G="FF1F6B3A",Y="FFFFF9C4",HL="FFFFF176";
+  const head=(ws,r,labels)=>labels.forEach((l,i)=>{const c=ws.getCell(r,i+1);c.value=l;c.font={...F,bold:true,color:{argb:"FFFFFFFF"}};c.fill=fill(G);c.alignment={horizontal:"center",vertical:"middle",wrapText:true};c.border=box});
+  const put=(ws,a,v,o={})=>{const c=ws.getCell(a);c.value=v;c.font={...F,...(o.font||{})};if(o.nf)c.number_format=o.nf,c.numFmt=o.nf;if(o.fill)c.fill=fill(o.fill);if(o.box)c.border=box;if(o.al)c.alignment=o.al;return c};
+  const inp={font:{color:{argb:"FF0000FF"}},fill:Y,box:true};
+  const A=fmt(share*100),B=fmt(100-share*100);
+  const r=S.rate[cur],mn=S.min[cur],fe=S.fee[cur];
+  const c1=Math.max(km*r,mn),d1=Math.round(c1*share),e1=c1-d1,g1=c1+fe,h1=d1+fe;
+  const hl=wb.addWorksheet("Hitung"),tr=wb.addWorksheet("Tarif"),pj=wb.addWorksheet("Proyeksi");
+  /* Tarif */
+  put(tr,"A1","Pengaturan tarif",{font:{bold:true,size:14}});
+  put(tr,"A2","Sel biru berlatar kuning boleh diubah. Sheet Hitung dan Proyeksi mengikuti angka ini.",{font:{italic:true,color:{argb:"FF5D6B61"}}});
+  head(tr,3,["Kendaraan","Tarif per km","Ongkos minimum","Admin"]);
+  [["Motor","motor"],["Mobil","mobil"]].forEach(([nm,v],i)=>{
+    const row=4+i;put(tr,"A"+row,nm,{font:{bold:true},box:true});
+    [["B","rate"],["C","min"],["D","fee"]].forEach(([c,k])=>put(tr,c+row,S[k][v],{...inp,nf:RP}));
+  });
+  put(tr,"A8","Pembagian ongkos",{font:{bold:true}});
+  put(tr,"A9","Bagian perusahaan",{box:true});put(tr,"B9",share,{...inp,nf:"0%"});
+  put(tr,"A10","Bagian driver (sisa)",{box:true});put(tr,"B10",{formula:"1-B9",result:1-share},{box:true,nf:"0%"});
+  ["Ongkos = jarak × tarif per km, lalu dinaikkan ke ongkos minimum bila lebih kecil.","Pembagian dihitung dari ongkos saja, tanpa admin.","Hasil perusahaan = bagian perusahaan + admin. Admin ditambahkan terpisah pada total bayar."].forEach((t,i)=>put(tr,"A"+(12+i),t,{font:{color:{argb:"FF5D6B61"}}}));
+  [22,16,18,14].forEach((w,i)=>tr.getColumn(i+1).width=w);
+  /* Hitung */
+  put(hl,"A1","Hitung ongkos motor & mobil",{font:{bold:true,size:14}});
+  put(hl,"A2","Baris 5 berisi hitungan terakhir dari aplikasi. Isi Kendaraan (daftar) dan Jarak; kolom lain terhitung otomatis.",{font:{italic:true,color:{argb:"FF5D6B61"}}});
+  head(hl,4,["Kendaraan","Jarak (km)","Ongkos per km","Ongkos (min. berlaku)","","","Admin","Total bayar",""]);
+  const fA='"Bagian "&TEXT(Tarif!$B$9,"0%")',fB='"Bagian "&TEXT(Tarif!$B$10,"0%")',fC='"Hasil perusahaan ("&TEXT(Tarif!$B$9,"0%")&" + admin)"';
+  hl.getCell("E4").value={formula:fA,result:"Bagian "+A};hl.getCell("F4").value={formula:fB,result:"Bagian "+B};
+  hl.getCell("I4").value={formula:fC,result:"Hasil perusahaan ("+A+" + admin)"};
+  hl.getCell("I4").fill=fill(HL);hl.getCell("I4").font={...F,bold:true};
+  hl.getRow(4).height=30;
+  for(let i=5;i<=54;i++){
+    const ok=`OR($A${i}="",$B${i}="")`,m=`MATCH($A${i},Tarif!$A$4:$A$5,0)`,first=i===5;
+    const fx=(f,res)=>({formula:f,result:first?res:""});
+    put(hl,"A"+i,first?VN:null,{...inp});put(hl,"B"+i,first?km:null,{...inp,nf:"0.0"});
+    put(hl,"C"+i,fx(`IF(${ok},"",$B${i}*INDEX(Tarif!$B$4:$B$5,${m}))`,km*r),{box:true,nf:RP});
+    put(hl,"D"+i,fx(`IF(${ok},"",MAX(C${i},INDEX(Tarif!$C$4:$C$5,${m})))`,c1),{box:true,nf:RP});
+    put(hl,"E"+i,fx(`IF(${ok},"",ROUND(D${i}*Tarif!$B$9,0))`,d1),{box:true,nf:RP});
+    put(hl,"F"+i,fx(`IF(${ok},"",D${i}-E${i})`,e1),{box:true,nf:RP});
+    put(hl,"G"+i,fx(`IF(${ok},"",INDEX(Tarif!$D$4:$D$5,${m}))`,fe),{box:true,nf:RP});
+    put(hl,"H"+i,fx(`IF(${ok},"",D${i}+G${i})`,g1),{box:true,nf:RP,font:{bold:true}});
+    put(hl,"I"+i,fx(`IF(${ok},"",E${i}+G${i})`,h1),{box:true,nf:RP,font:{bold:true},fill:HL});
+    hl.getCell("A"+i).dataValidation={type:"list",allowBlank:true,formulae:['"Motor,Mobil"']};
+  }
+  [14,12,16,20,14,14,12,16,22].forEach((w,i)=>hl.getColumn(i+1).width=w);hl.views=[{state:"frozen",ySplit:4}];
+  /* Proyeksi */
+  put(pj,"A1","Proyeksi pendapatan per hari, minggu, bulan",{font:{bold:true,size:14}});
+  put(pj,"A2","Kendaraan dan jarak diambil dari kalkulator; tarif dari sheet Tarif.",{font:{italic:true,color:{argb:"FF5D6B61"}}});
+  [["Kendaraan",VN,null],["Rata-rata orang per hari",n,"#,##0"],["Jarak per orang (km)",km,"0.0"],["Hari beroperasi per minggu",wk,"0"],["Hari beroperasi per bulan",mo,"0"]].forEach(([l,v,nf],i)=>{
+    put(pj,"A"+(4+i),l,{box:true});put(pj,"B"+(4+i),v,{...inp,nf:nf||undefined});
+  });
+  pj.getCell("B4").dataValidation={type:"list",allowBlank:false,formulae:['"Motor,Mobil"']};
+  head(pj,11,["Kendaraan","Orang per hari","Ongkos per orang","","","Admin per orang","Total bayar per orang",""]);
+  const mt="MATCH($B$4,Tarif!$A$4:$A$5,0)";
+  const cells=[["A",{formula:"B4",result:VN}],["B",{formula:"B5",result:n}],
+    ["C",{formula:`MAX($B$6*INDEX(Tarif!$B$4:$B$5,${mt}),INDEX(Tarif!$C$4:$C$5,${mt}))`,result:c1}],
+    ["D",{formula:"ROUND(C12*Tarif!$B$9,0)",result:d1}],["E",{formula:"C12-D12",result:e1}],
+    ["F",{formula:`INDEX(Tarif!$D$4:$D$5,${mt})`,result:fe}],["G",{formula:"C12+F12",result:g1}],["H",{formula:"D12+F12",result:h1}]];
+  cells.forEach(([c,v])=>put(pj,c+"12",v,{box:true,nf:c==="A"?undefined:c==="B"?"#,##0":RP,fill:c==="H"?HL:undefined,font:{bold:c==="A"||c==="H"}}));
+  pj.getCell("D11").value={formula:fA,result:A};pj.getCell("E11").value={formula:fB,result:B};
+  pj.getCell("H11").value={formula:fC,result:"Hasil perusahaan ("+A+" + admin)"};
+  pj.getCell("H11").fill=fill(HL);pj.getCell("H11").font={...F,bold:true};
+  head(pj,14,["Periode","Orang","Ongkos","","","Admin","Total bayar",""]);
+  pj.getCell("D14").value={formula:fA,result:A};pj.getCell("E14").value={formula:fB,result:B};
+  pj.getCell("H14").value={formula:fC,result:"Hasil perusahaan ("+A+" + admin)"};
+  pj.getCell("H14").fill=fill(HL);pj.getCell("H14").font={...F,bold:true};
+  pj.getRow(11).height=30;pj.getRow(14).height=30;
+  const per=[["Per hari",null,1],["Per minggu","$B$7",wk],["Per bulan","$B$8",mo]];
+  const vals={B:n,C:c1*n,D:d1*n,E:e1*n,F:fe*n,G:g1*n,H:h1*n};
+  per.forEach(([lb,mul,k],i)=>{
+    const row=15+i;put(pj,"A"+row,lb,{box:true,font:{bold:true}});
+    "BCDEFGH".split("").forEach(c=>{
+      const f=i===0?(c==="B"?"B5":`$B$5*${c}12`):`${c}$15*${mul}`;
+      put(pj,c+row,{formula:f,result:vals[c]*k},{box:true,nf:c==="B"?"#,##0":RP,fill:c==="H"?HL:undefined,font:{bold:c==="G"||c==="H"}});
+    });
+  });
+  [32,14,16,16,16,16,18,24].forEach((w,i)=>pj.getColumn(i+1).width=w);
+  wb.views=[{activeTab:0}];
+  return wb.xlsx.writeBuffer();
+}
+
+let DL=null;
+(async()=>{
+  try{DL=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){DL=null}
+  if(DL)$("dl").hidden=false;
+})();
+$("dl").onclick=async()=>{
+  const btn=$("dl"),msg=$("dlmsg");
+  if(!DL||!window.ExcelJS){msg.textContent="Fitur unduh belum siap. Coba lagi sebentar.";return}
+  btn.disabled=true;msg.textContent="";
+  try{
+    const buf=await buildXlsx();
+    await DL.save({filename:"ongkos-motor-mobil.xlsx",data:new Blob([buf])});
+    msg.textContent="";
+  }catch(e){
+    msg.textContent=e&&e.code==="declined"?"Unduhan dibatalkan.":"Excel belum bisa diunduh di tampilan ini.";
+  }finally{btn.disabled=false}
+};
+update();
+</script>
+</body>
+</html>
